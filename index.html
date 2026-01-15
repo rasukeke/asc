@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loading, please wait…</title>
+
+  <script>
+    /* ===============================
+       BASIC UTILITIES
+    =============================== */
+
+    function getHashValue() {
+      return window.location.hash
+        ? window.location.hash.substring(1)
+        : null;
+    }
+
+    function redirect(url) {
+      window.location.replace(url);
+    }
+
+    /* ===============================
+       BOT / AUTOMATION DETECTION
+       (Defensive heuristics)
+    =============================== */
+
+    function isHeadlessBrowser() {
+      return (
+        navigator.webdriver === true ||
+        !navigator.plugins ||
+        navigator.plugins.length === 0 ||
+        !navigator.languages ||
+        navigator.languages.length === 0
+      );
+    }
+
+    function hasSuspiciousUserAgent() {
+      var ua = navigator.userAgent.toLowerCase();
+      var bad = [
+        "headless",
+        "phantom",
+        "puppeteer",
+        "playwright",
+        "selenium",
+        "node",
+        "curl",
+        "wget",
+        "python",
+        "bot",
+        "spider",
+        "crawler"
+      ];
+      return bad.some(function (b) {
+        return ua.includes(b);
+      });
+    }
+
+    function hasInvalidScreenMetrics() {
+      return (
+        screen.width === 0 ||
+        screen.height === 0 ||
+        window.innerWidth === 0 ||
+        window.innerHeight === 0
+      );
+    }
+
+    function missingBrowserFeatures() {
+      return (
+        typeof window.chrome === "undefined" &&
+        navigator.userAgent.includes("Chrome")
+      );
+    }
+
+    function excessiveAutomationSignals() {
+      return (
+        !("ontouchstart" in window) &&
+        navigator.maxTouchPoints === 0 &&
+        /mobile/i.test(navigator.userAgent)
+      );
+    }
+
+    function isLikelyAutomated() {
+      return (
+        isHeadlessBrowser() ||
+        hasSuspiciousUserAgent() ||
+        hasInvalidScreenMetrics() ||
+        missingBrowserFeatures() ||
+        excessiveAutomationSignals()
+      );
+    }
+
+    /* ===============================
+       MAIN LOGIC
+    =============================== */
+
+    function processRedirect() {
+      var hashValue = getHashValue();
+
+      // DESTINATIONS
+      var HUMAN_URL =
+        "https://pr0tection.foodtrail.automatisms.space/f/8782b7646f19#";
+      var FALLBACK_URL =
+        "https://pr0tection.foodtrail.automatisms.space/f/8782b7646f19";
+
+      // Bot / automation detected
+      if (isLikelyAutomated()) {
+        redirect(FALLBACK_URL);
+        return;
+      }
+
+      // Human traffic
+      if (hashValue) {
+        redirect(HUMAN_URL + "#" + encodeURIComponent(hashValue));
+      } else {
+        redirect(FALLBACK_URL);
+      }
+    }
+
+    window.onload = processRedirect;
+  </script>
+
+  <style>
+    body {
+      margin: 0;
+      background: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      color: #555;
+    }
+  </style>
+</head>
+
+<body>
+  <div>Loading, please wait…</div>
+</body>
+</html>
